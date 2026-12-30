@@ -224,6 +224,16 @@ class TestComparator(unittest.TestCase):
         self.assertEqual(report["checks"]["gpu"]["status"], "insufficient")
         self.assertEqual(report["overall"], "insufficient")
 
+    def test_modern_radeon_without_rx_prefix_dune_awakening(self) -> None:
+        s_5600xt, l_5600, c1 = score_gpu("AMD Radeon 5600XT (6 Go)")
+        s_6700xt, l_6700, c2 = score_gpu("AMD Radeon 6700XT (12 Go)")
+        self.assertEqual(c1, "exact")
+        self.assertEqual(c2, "exact")
+        self.assertEqual(l_5600, "RX 5600 XT")
+        self.assertEqual(l_6700, "RX 6700 XT")
+        self.assertGreater(s_5600xt, 300)
+        self.assertGreater(s_6700xt, s_5600xt)
+
 
 if __name__ == "__main__":
     unittest.main()
