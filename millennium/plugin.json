@@ -1,0 +1,14 @@
+{
+  "$schema": "https://raw.githubusercontent.com/SteamClientHomebrew/Millennium/main/src/sys/plugin-schema.json",
+  "name": "steam-compat-checker",
+  "common_name": "Steam Compat Checker",
+  "description": "Affiche directement sur chaque page de jeu Steam Desktop si votre PC (fixe ou portable) est compatible et dans quelles conditions, avec la note ProtonDB.",
+  "version": "1.0.0",
+  "backendType": "python",
+  "useBackend": true,
+  "include": [
+    "backend",
+    "webkit",
+    "py_modules"
+  ]
+}
