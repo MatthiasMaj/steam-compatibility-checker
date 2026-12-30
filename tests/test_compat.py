@@ -198,6 +198,32 @@ class TestComparator(unittest.TestCase):
         self.assertEqual(report["checks"]["storage"]["status"], "recommended")
         self.assertEqual(report["overall"], "recommended")
 
+    def test_generic_vram_opengl_indie_game_project_zomboid(self) -> None:
+        hw = self._sample_hw(
+            "AMD Ryzen 5 PRO 2400G with Radeon Vega Graphics",
+            "Advanced Micro Devices, Inc. [AMD/ATI] Raven Ridge [Radeon Vega Series / Radeon Vega Mobile Series]",
+            29.8,
+            342.0,
+        )
+        hw["gpu"]["dedicated"] = False
+        app = {
+            "appid": 108600,
+            "name": "Project Zomboid",
+            "native_linux": True,
+            "minimum": parse_requirements_html(
+                "<ul><li><strong>Processor:</strong> Intel 2.77GHz Quad-core</li>"
+                "<li><strong>Memory:</strong> 8 GB RAM</li>"
+                "<li><strong>Storage:</strong> 10 GB available space</li>"
+                "<li><strong>Graphics:</strong> Dedicated graphics card with 4 GB of VRAM minimum, OpenGL 2.1 and GLSL 1.2 support (generally 2012 or newer)</li></ul>"
+            ),
+            "recommended": {},
+        }
+        proton = {"available": True, "tier": "platinum", "total_reports": 306}
+        report = compare_compatibility(hw, app, proton, lang="fr")
+        self.assertEqual(report["checks"]["gpu"]["local_match"], "VEGA 11")
+        self.assertEqual(report["checks"]["gpu"]["status"], "insufficient")
+        self.assertEqual(report["overall"], "insufficient")
+
 
 if __name__ == "__main__":
     unittest.main()
