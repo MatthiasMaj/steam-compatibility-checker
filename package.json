@@ -1,6 +1,6 @@
 {
   "name": "steam-compatibility-checker",
-  "version": "1.0.0",
+  "version": "1.1.1",
   "private": true,
   "description": "Plugin Decky Loader pour vérifier la compatibilité matérielle et ProtonDB sous SteamOS",
   "type": "module",
