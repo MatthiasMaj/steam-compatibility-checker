@@ -170,6 +170,34 @@ class TestComparator(unittest.TestCase):
         self.assertEqual(report["protondb"]["status"], "warning")
         self.assertEqual(report["overall"], "minimum")
 
+    def test_classic_game_fallout_nv_style_is_recommended(self) -> None:
+        hw = self._sample_hw(
+            "AMD Ryzen 5 PRO 2400G with Radeon Vega Graphics",
+            "Advanced Micro Devices, Inc. [AMD/ATI] Raven Ridge [Radeon Vega Series / Radeon Vega Mobile Series]",
+            29.8,
+            342.0,
+        )
+        hw["gpu"]["dedicated"] = False
+        classic_app = {
+            "appid": 22380,
+            "name": "Fallout: New Vegas",
+            "native_linux": False,
+            "minimum": parse_requirements_html(
+                "<ul><li><strong>Processeur :</strong> Double cœur 2.0 GHz</li>"
+                "<li><strong>Mémoire vive :</strong> 2 Go de RAM</li>"
+                "<li><strong>Disque dur :</strong> 10 Go d'espace disque disponible</li>"
+                "<li><strong>Carte graphique :</strong> NVIDIA GeForce séries 6 , ATI séries 1300XT</li></ul>"
+            ),
+            "recommended": {},
+        }
+        proton = {"available": True, "tier": "gold", "total_reports": 731}
+        report = compare_compatibility(hw, classic_app, proton, lang="fr")
+        self.assertEqual(report["checks"]["cpu"]["status"], "recommended")
+        self.assertEqual(report["checks"]["gpu"]["status"], "recommended")
+        self.assertEqual(report["checks"]["ram"]["status"], "recommended")
+        self.assertEqual(report["checks"]["storage"]["status"], "recommended")
+        self.assertEqual(report["overall"], "recommended")
+
 
 if __name__ == "__main__":
     unittest.main()
