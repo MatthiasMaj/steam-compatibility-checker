@@ -277,6 +277,31 @@ class TestComparator(unittest.TestCase):
         self.assertEqual(report["checks"]["storage"]["status"], "recommended")
         self.assertEqual(report["overall"], "recommended")
 
+    def test_retro_low_spec_daggerfall_is_recommended(self) -> None:
+        hw = self._sample_hw(
+            "AMD Ryzen 5 PRO 2400G with Radeon Vega Graphics",
+            "Advanced Micro Devices, Inc. [AMD/ATI] Raven Ridge [Radeon Vega Series / Radeon Vega Mobile Series]",
+            29.8,
+            343.0,
+        )
+        hw["gpu"]["dedicated"] = False
+        app = {
+            "appid": 1812390,
+            "name": "The Elder Scrolls II: Daggerfall",
+            "native_linux": False,
+            "minimum": parse_requirements_html(
+                "<ul><li><strong>Processor:</strong> Intel i486 DX2</li>"
+                "<li><strong>Memory:</strong> 10 MB RAM</li>"
+                "<li><strong>Storage:</strong> 20 MB available space</li></ul>"
+            ),
+            "recommended": {},
+        }
+        proton = {"available": True, "tier": "platinum", "total_reports": 22}
+        report = compare_compatibility(hw, app, proton, lang="fr")
+        self.assertEqual(report["checks"]["cpu"]["status"], "recommended")
+        self.assertEqual(report["checks"]["gpu"]["status"], "recommended")
+        self.assertEqual(report["overall"], "recommended")
+
 
 if __name__ == "__main__":
     unittest.main()
