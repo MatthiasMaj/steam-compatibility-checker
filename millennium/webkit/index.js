@@ -280,16 +280,23 @@
     const appid = getAppIdFromUrl();
     if (!appid) return;
 
+    console.log("[SteamCompatChecker] Detected AppID:", appid);
+
     const target = findInsertTarget();
-    if (!target || !target.parentNode) return;
+    if (!target || !target.parentNode) {
+      console.warn("[SteamCompatChecker] Insert target not found on page.");
+      return;
+    }
 
     const banner = renderLoading(target);
     try {
       const report = await callBackend("check_game", { appid, lang });
       renderReport(banner, report);
+      console.log("[SteamCompatChecker] Rendered report:", report.overall, report.protondb?.label);
     } catch (err) {
       banner.style.borderColor = "#d9534f";
       banner.textContent = `Compat Checker: ${err.message || err}`;
+      console.error("[SteamCompatChecker] Error:", err);
     }
   }
 
