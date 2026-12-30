@@ -156,6 +156,14 @@ python3 -m unittest discover -s tests -v
 
 ---
 
+## Feedback & Testing (Windows / macOS / SteamOS)
+
+Linux Desktop (**Millennium v3**) is tested live. **Windows**, **macOS** (Intel & Apple Silicon), and **SteamOS / Decky Loader** support is implemented and covered by unit tests, and community testing feedback is very welcome!
+
+- Open an issue with your OS, CPU/GPU, and game AppID: **[GitHub Issues](https://github.com/MatthiasMaj/steam-compatibility-checker/issues)**
+
+---
+
 ## Disclaimer
 
 Independent open-source community project ([MIT](LICENSE)).
