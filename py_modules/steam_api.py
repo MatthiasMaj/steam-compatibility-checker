@@ -5,11 +5,17 @@ from __future__ import annotations
 import html
 import json
 import re
+import subprocess
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from typing import Any, Optional
+
+try:
+    import ssl  # type: ignore
+except ImportError:
+    ssl = None  # type: ignore
 
 from .i18n import normalize_lang, steam_api_language
 
@@ -20,14 +26,41 @@ _cache: dict[str, tuple[float, Any]] = {}
 
 
 def _get_json(url: str, timeout: int = 8) -> Optional[dict[str, Any]]:
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            if resp.status != 200:
-                return None
-            return json.loads(resp.read().decode("utf-8", errors="replace"))
-    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, json.JSONDecodeError):
-        return None
+    if ssl is not None:
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        ctx = None
+        ca_path = "/etc/ssl/certs/ca-certificates.crt"
+        try:
+            import os
+
+            if os.path.exists(ca_path):
+                ctx = ssl.create_default_context(cafile=ca_path)
+        except Exception:
+            ctx = None
+
+        try:
+            with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
+                if resp.status != 200:
+                    return None
+                return json.loads(resp.read().decode("utf-8", errors="replace"))
+        except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, json.JSONDecodeError, OSError):
+            pass
+
+    # Fallback via curl (hôte ou conteneur SteamRT)
+    for curl_bin in ("curl", "/usr/bin/curl", "/run/host/usr/bin/curl"):
+        try:
+            res = subprocess.run(
+                [curl_bin, "-fsSL", "-m", str(timeout), "-A", USER_AGENT, url],
+                capture_output=True,
+                text=True,
+                timeout=timeout + 2,
+                check=False,
+            )
+            if res.returncode == 0 and res.stdout.strip():
+                return json.loads(res.stdout)
+        except (OSError, subprocess.SubprocessError, json.JSONDecodeError):
+            continue
+    return None
 
 
 def _strip_tags(raw_html: str) -> str:
