@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Application compagnon locale pour Steam Compat Checker (sans dépendance externe).
+"""Application compagnon locale pour Steam Compatibility Checker (sans dépendance externe).
 
 Fonctionne en parallèle de n'importe quelle version de Steam (Snap, Flatpak, .deb, SteamOS).
 """
@@ -126,7 +126,7 @@ def main() -> int:
 
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     url = f"http://127.0.0.1:{port}"
-    print(f"Steam Compat Checker démarré sur {url} (Ctrl+C pour arrêter)")
+    print(f"Steam Compatibility Checker démarré sur {url} (Ctrl+C pour arrêter)")
     if not no_browser:
         webbrowser.open(url)
     try:
