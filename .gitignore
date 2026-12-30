@@ -1,6 +1,7 @@
 # Dépendances & builds
 node_modules/
 dist/
+releases/
 *.log
 
 # Python

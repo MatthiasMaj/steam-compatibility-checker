@@ -1,11 +1,11 @@
 {
   "name": "Steam Compatibility Checker",
-  "author": "Utilisateur SteamOS",
+  "author": "MatthiasMaj",
   "flags": [],
   "api_version": 1,
   "publish": {
     "tags": ["compatibility", "protondb", "hardware", "steamos"],
-    "description": "Vérifie automatiquement si votre PC (fixe ou portable) sous SteamOS est compatible avec le jeu Steam sélectionné et affiche son statut ProtonDB.",
-    "image": "https://raw.githubusercontent.com/SteamDeckHomebrew/decky-plugin-template/main/assets/plugin_store.png"
+    "description": "Checks locally whether your PC or Mac (desktop or laptop) can run the selected Steam game and displays OS/ProtonDB compatibility.",
+    "image": "https://raw.githubusercontent.com/MatthiasMaj/steam-compatibility-checker/main/assets/screenshot-steam-desktop.jpg"
   }
 }

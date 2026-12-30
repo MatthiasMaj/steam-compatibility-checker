@@ -12,6 +12,8 @@
 [![Millennium](https://img.shields.io/badge/Millennium-v3%20Lua-5c7e9e)](#installation)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
+![Steam Compatibility Checker inside Steam Desktop](assets/screenshot-steam-desktop.jpg)
+
 ---
 
 ## Color-coded verdicts
