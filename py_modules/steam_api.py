@@ -191,18 +191,32 @@ def fetch_steam_app(
     linux_req = data.get("linux_requirements") or {}
     if isinstance(linux_req, list):
         linux_req = {}
+    mac_req = data.get("mac_requirements") or {}
+    if isinstance(mac_req, list):
+        mac_req = {}
 
     platforms = data.get("platforms") or {}
+    native_windows = bool(platforms.get("windows"))
+    native_mac = bool(platforms.get("mac"))
     native_linux = bool(platforms.get("linux"))
 
-    # Privilégie les specs Linux si le jeu est natif et qu'elles sont renseignées
-    chosen_req = linux_req if (native_linux and linux_req.get("minimum")) else pc_req
+    # Privilégie les specs de l'OS courant si disponibles
+    import sys
+
+    if sys.platform == "darwin" and native_mac and mac_req.get("minimum"):
+        chosen_req = mac_req
+    elif sys.platform.startswith("linux") and native_linux and linux_req.get("minimum"):
+        chosen_req = linux_req
+    else:
+        chosen_req = pc_req
 
     app_info = {
         "appid": appid,
         "name": data.get("name", f"App {appid}"),
         "header_image": data.get("header_image"),
         "type": data.get("type", "game"),
+        "native_windows": native_windows,
+        "native_mac": native_mac,
         "native_linux": native_linux,
         "minimum": parse_requirements_html(chosen_req.get("minimum", "")),
         "recommended": parse_requirements_html(chosen_req.get("recommended", "")),

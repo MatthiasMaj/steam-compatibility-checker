@@ -59,11 +59,36 @@ def _compare_scores(
     return "insufficient"
 
 
-def _protondb_status(
-    native_linux: bool,
+def _os_compat_status(
+    os_platform: str,
+    app_info: dict[str, Any],
     protondb: dict[str, Any],
     lang: str = "en",
 ) -> dict[str, Any]:
+    if os_platform == "windows":
+        return {
+            "status": "ok",
+            "label": t("native_windows_label", lang),
+            "tier": "native",
+            "detail": t("native_windows_detail", lang),
+        }
+    if os_platform == "macos":
+        if bool(app_info.get("native_mac")):
+            return {
+                "status": "ok",
+                "label": t("native_macos_label", lang),
+                "tier": "native",
+                "detail": t("native_macos_detail", lang),
+            }
+        return {
+            "status": "warning",
+            "label": t("non_native_macos_label", lang),
+            "tier": "unknown",
+            "detail": t("non_native_macos_detail", lang),
+        }
+
+    # Linux / SteamOS : natif Linux ou ProtonDB
+    native_linux = bool(app_info.get("native_linux"))
     tier = (protondb.get("tier") or "unknown").lower()
     if native_linux:
         return {
@@ -162,13 +187,18 @@ def compare_compatibility(
         local_free_disk, min_req.get("storage_gb"), rec_req.get("storage_gb")
     )
 
+    os_platform = str(hardware.get("os", {}).get("platform") or "linux").lower()
     hw_verdict = _aggregate_hardware_verdict(cpu_status, gpu_status, ram_status, storage_status)
-    proton_info = _protondb_status(bool(app_info.get("native_linux")), protondb, lang=norm_lang)
+    proton_info = _os_compat_status(os_platform, app_info, protondb, lang=norm_lang)
 
-    # Verdict global combinant matériel et ProtonDB
+    # Verdict global combinant matériel et compatibilité OS / ProtonDB
     if proton_info["status"] == "fail":
         overall = "incompatible"
-        summary = t("summary_incompatible", norm_lang)
+        summary = (
+            t("summary_incompatible_macos", norm_lang)
+            if os_platform == "macos"
+            else t("summary_incompatible", norm_lang)
+        )
     elif hw_verdict == "insufficient":
         overall = "insufficient"
         summary = t("summary_insufficient", norm_lang)
