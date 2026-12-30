@@ -1,0 +1,154 @@
+"""Tests unitaires pour le parseur Steam, les scores CPU/GPU et le comparateur."""
+
+from __future__ import annotations
+
+import os
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+
+from py_modules.benchmarks import score_cpu, score_gpu, split_alternatives
+from py_modules.comparator import compare_compatibility
+from py_modules.steam_api import parse_requirements_html
+
+
+class TestBenchmarks(unittest.TestCase):
+    def test_gpu_exact_scores_ordering(self) -> None:
+        s_1060, _, c_1060 = score_gpu("NVIDIA GeForce GTX 1060 6GB")
+        s_3060, _, c_3060 = score_gpu("NVIDIA GeForce RTX 3060")
+        s_4070, _, c_4070 = score_gpu("RTX 4070")
+        self.assertEqual(c_1060, "exact")
+        self.assertEqual(c_3060, "exact")
+        self.assertEqual(c_4070, "exact")
+        self.assertIsNotNone(s_1060)
+        self.assertIsNotNone(s_3060)
+        self.assertIsNotNone(s_4070)
+        self.assertLess(s_1060, s_3060)
+        self.assertLess(s_3060, s_4070)
+
+    def test_gpu_laptop_discount(self) -> None:
+        desktop, _, _ = score_gpu("NVIDIA GeForce RTX 4060")
+        laptop, _, _ = score_gpu("NVIDIA GeForce RTX 4060 Laptop GPU")
+        self.assertLess(laptop, desktop)
+
+    def test_cpu_exact_and_heuristic(self) -> None:
+        s_i5_8400, _, c1 = score_cpu("Intel Core i5-8400")
+        s_r5_5600, _, c2 = score_cpu("AMD Ryzen 5 5600")
+        s_est, _, c3 = score_cpu("Intel Core i5-15400")
+        self.assertEqual(c1, "exact")
+        self.assertEqual(c2, "exact")
+        self.assertEqual(c3, "estimated")
+        self.assertLess(s_i5_8400, s_r5_5600)
+        self.assertIsNotNone(s_est)
+
+    def test_split_alternatives(self) -> None:
+        parts = split_alternatives("GTX 1060 6GB / RX 580 or equivalent")
+        self.assertEqual(parts, ["GTX 1060 6GB", "RX 580"])
+
+
+class TestRequirementsParser(unittest.TestCase):
+    def test_parse_french_requirements(self) -> None:
+        sample = """
+        <strong>Minimale :</strong><br>
+        <ul class="bb_ul">
+          <li><strong>Système d'exploitation :</strong> Windows 10 64-bit</li>
+          <li><strong>Processeur :</strong> Intel Core i5-8400 / AMD Ryzen 5 2600</li>
+          <li><strong>Mémoire vive :</strong> 12 Go de mémoire</li>
+          <li><strong>Graphiques :</strong> GTX 1060 6GB / RX 580</li>
+          <li><strong>Espace disque :</strong> 70 Go d'espace disque disponible</li>
+        </ul>
+        """
+        parsed = parse_requirements_html(sample)
+        self.assertEqual(parsed["ram_gb"], 12.0)
+        self.assertEqual(parsed["storage_gb"], 70.0)
+        self.assertIn("i5-8400", parsed["cpu"])
+        self.assertIn("GTX 1060", parsed["gpu"])
+
+    def test_parse_english_tb_storage(self) -> None:
+        sample = "<ul><li><strong>Memory:</strong> 16 GB RAM</li><li><strong>Storage:</strong> 1 TB available space</li></ul>"
+        parsed = parse_requirements_html(sample)
+        self.assertEqual(parsed["ram_gb"], 16.0)
+        self.assertEqual(parsed["storage_gb"], 1024.0)
+
+
+class TestComparator(unittest.TestCase):
+    def _sample_hw(self, cpu: str, gpu: str, ram: float, free_gb: float) -> dict:
+        return {
+            "cpu": {"name": cpu, "threads": 12, "cores": 6, "freq_ghz": 4.2},
+            "gpu": {"name": gpu, "dedicated": True},
+            "ram_gb": ram,
+            "storage": {"path": "/home/deck", "total_gb": 512.0, "free_gb": free_gb},
+            "os": {"name": "SteamOS", "id": "steamos", "kernel": "6.5", "is_steamos": True},
+            "form_factor": "desktop",
+        }
+
+    def _sample_app(self) -> dict:
+        return {
+            "appid": 1091500,
+            "name": "Test Game",
+            "native_linux": False,
+            "minimum": {
+                "cpu": "Intel Core i5-8400 / AMD Ryzen 5 2600",
+                "gpu": "GTX 1060 6GB / RX 580",
+                "ram_gb": 8.0,
+                "storage_gb": 50.0,
+            },
+            "recommended": {
+                "cpu": "AMD Ryzen 5 5600",
+                "gpu": "RTX 3060 / RX 6600 XT",
+                "ram_gb": 16.0,
+                "storage_gb": 70.0,
+            },
+        }
+
+    def test_recommended_with_gold_protondb(self) -> None:
+        hw = self._sample_hw("AMD Ryzen 5 5600X", "NVIDIA GeForce RTX 4060", 16.0, 200.0)
+        proton = {"available": True, "tier": "gold", "total_reports": 1200}
+        report = compare_compatibility(hw, self._sample_app(), proton)
+        self.assertEqual(report["overall"], "recommended")
+        self.assertEqual(report["protondb"]["status"], "ok")
+
+    def test_borked_protondb_overrides_hardware(self) -> None:
+        hw = self._sample_hw("AMD Ryzen 7 7800X3D", "NVIDIA GeForce RTX 4090", 32.0, 500.0)
+        proton = {"available": True, "tier": "borked", "total_reports": 300}
+        report = compare_compatibility(hw, self._sample_app(), proton)
+        self.assertEqual(report["overall"], "incompatible")
+        self.assertEqual(report["protondb"]["status"], "fail")
+
+    def test_insufficient_gpu_and_ram(self) -> None:
+        hw = self._sample_hw("Intel Core i5-8400", "Intel UHD 630", 8.0, 100.0)
+        proton = {"available": True, "tier": "platinum", "total_reports": 500}
+        report = compare_compatibility(hw, self._sample_app(), proton)
+        self.assertEqual(report["overall"], "insufficient")
+        self.assertEqual(report["checks"]["gpu"]["status"], "insufficient")
+
+    def test_ryzen_pro_apu_raven_ridge_insufficient_for_aaa(self) -> None:
+        hw = self._sample_hw(
+            "AMD Ryzen 5 PRO 2400G with Radeon Vega Graphics",
+            "Advanced Micro Devices, Inc. [AMD/ATI] Raven Ridge [Radeon Vega Series / Radeon Vega Mobile Series]",
+            29.8,
+            347.0,
+        )
+        hw["gpu"]["dedicated"] = False
+        proton = {"available": True, "tier": "gold", "total_reports": 2800}
+        report = compare_compatibility(hw, self._sample_app(), proton)
+        self.assertEqual(report["checks"]["cpu"]["local_match"], "2400G")
+        self.assertEqual(report["checks"]["gpu"]["local_match"], "VEGA 11")
+        self.assertEqual(report["checks"]["gpu"]["status"], "insufficient")
+        self.assertEqual(report["overall"], "insufficient")
+
+    def test_unknown_cpu_gpu_never_claims_recommended(self) -> None:
+        hw = self._sample_hw("CPU Mystère XYZ", "GPU Mystère ABC", 32.0, 500.0)
+        hw["gpu"]["dedicated"] = True
+        proton = {"available": True, "tier": "gold", "total_reports": 100}
+        report = compare_compatibility(hw, self._sample_app(), proton)
+        self.assertEqual(report["checks"]["cpu"]["status"], "unknown")
+        self.assertEqual(report["checks"]["gpu"]["status"], "unknown")
+        self.assertEqual(report["overall"], "unknown")
+
+
+if __name__ == "__main__":
+    unittest.main()
