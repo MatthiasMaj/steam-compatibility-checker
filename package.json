@@ -1,0 +1,22 @@
+{
+  "name": "steam-compat-checker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plugin Decky Loader pour vérifier la compatibilité matérielle et ProtonDB sous SteamOS",
+  "type": "module",
+  "scripts": {
+    "build": "rollup -c",
+    "watch": "rollup -c -w",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@decky/api": "^1.0.0",
+    "@decky/rollup": "^1.0.0",
+    "@decky/ui": "^4.0.0",
+    "@types/react": "^18.2.0",
+    "react": "^18.2.0",
+    "react-icons": "^5.0.1",
+    "rollup": "^4.18.0",
+    "typescript": "^5.4.5"
+  }
+}
