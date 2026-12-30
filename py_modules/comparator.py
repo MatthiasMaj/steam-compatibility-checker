@@ -200,6 +200,22 @@ def compare_compatibility(
         local_free_disk, min_req.get("storage_gb"), rec_req.get("storage_gb")
     )
 
+    # Règle générique jeux rétro / très légers (ex: Daggerfall, Doom, jeux DOS/90s : Min RAM <= 1 Go)
+    min_ram = min_req.get("ram_gb")
+    rec_ram = rec_req.get("ram_gb")
+    is_retro_low_spec = (
+        min_ram is not None
+        and min_ram <= 1.0
+        and (rec_ram is None or rec_ram <= 2.0)
+        and local_ram is not None
+        and local_ram >= 4.0
+    )
+    if is_retro_low_spec:
+        if cpu_status == "unknown":
+            cpu_status = "recommended"
+        if gpu_status == "unknown":
+            gpu_status = "recommended"
+
     os_platform = str(hardware.get("os", {}).get("platform") or "linux").lower()
     cpu_specified = bool(min_req.get("cpu") or rec_req.get("cpu"))
     gpu_specified = bool(min_req.get("gpu") or rec_req.get("gpu"))
