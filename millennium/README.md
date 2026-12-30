@@ -9,7 +9,7 @@ cd millennium
 chmod +x install.sh
 ./install.sh
 ```
-Restart Steam Desktop and enable **Steam Compat Checker** under **Steam → Millennium → Plugins**.
+Restart Steam Desktop and enable **Steam Compatibility Checker** under **Steam → Millennium → Plugins**.
 
 ---
 
@@ -22,4 +22,4 @@ cd millennium
 chmod +x install.sh
 ./install.sh
 ```
-Redémarre Steam Desktop puis active **Steam Compat Checker** dans **Steam → Millennium → Plugins**.
+Redémarre Steam Desktop puis active **Steam Compatibility Checker** dans **Steam → Millennium → Plugins**.
