@@ -1,12 +1,17 @@
--- Backend Lua natif pour Millennium v3 (Steam Desktop).
+-- Backend Lua natif multi-plateforme pour Millennium v3 (Linux, Windows, macOS).
 -- Délègue le calcul 100% local au moteur Python (cli_json.py + py_modules/).
 
 local millennium = require("millennium")
+
+local IS_WINDOWS = package.config:sub(1, 1) == "\\"
 
 local function script_dir()
   local info = debug.getinfo(1, "S")
   local source = info and info.source or ""
   local path = source:gsub("^@", "")
+  if IS_WINDOWS then
+    return path:match("(.*\\)") or ".\\"
+  end
   return path:match("(.*/)") or "./"
 end
 
@@ -14,7 +19,11 @@ local BACKEND_DIR = script_dir()
 local CLI_PATH = BACKEND_DIR .. "cli_json.py"
 
 local function shell_quote(s)
-  return "'" .. tostring(s or ""):gsub("'", "'\\''") .. "'"
+  local str = tostring(s or "")
+  if IS_WINDOWS then
+    return '"' .. str:gsub('"', '\\"') .. '"'
+  end
+  return "'" .. str:gsub("'", "'\\''") .. "'"
 end
 
 local function escape_json(s)
@@ -22,30 +31,44 @@ local function escape_json(s)
 end
 
 local function find_python()
-  local candidates = {
-    "/usr/bin/python3",
-    "/run/host/usr/bin/python3",
-    "python3",
-  }
+  local candidates
+  if IS_WINDOWS then
+    candidates = { "py -3", "python", "python3" }
+  else
+    candidates = {
+      "/usr/bin/python3",
+      "/run/host/usr/bin/python3",
+      "/opt/homebrew/bin/python3",
+      "/usr/local/bin/python3",
+      "python3",
+    }
+  end
   for _, bin in ipairs(candidates) do
-    local ok = os.execute(shell_quote(bin) .. " --version >/dev/null 2>&1")
+    local probe = IS_WINDOWS
+      and (bin .. " --version >nul 2>&1")
+      or (shell_quote(bin) .. " --version >/dev/null 2>&1")
+    local ok = os.execute(probe)
     if ok == true or ok == 0 then
       return bin
     end
   end
-  return "python3"
+  return IS_WINDOWS and "python" or "python3"
 end
 
 local PYTHON_BIN = find_python()
 
 local function run_cli(args)
-  local host_env = "env -u LD_PRELOAD"
-  if PYTHON_BIN:sub(1, 10) == "/run/host/" then
-    host_env = "env -u LD_PRELOAD LD_LIBRARY_PATH=/run/host/lib/x86_64-linux-gnu:/run/host/usr/lib/x86_64-linux-gnu"
+  local cmd
+  if IS_WINDOWS then
+    cmd = PYTHON_BIN .. " " .. shell_quote(CLI_PATH) .. " " .. args .. " 2>&1"
   else
-    host_env = "env -u LD_PRELOAD -u LD_LIBRARY_PATH"
+    local host_env = "env -u LD_PRELOAD -u LD_LIBRARY_PATH"
+    if PYTHON_BIN:sub(1, 10) == "/run/host/" then
+      host_env = "env -u LD_PRELOAD LD_LIBRARY_PATH=/run/host/lib/x86_64-linux-gnu:/run/host/usr/lib/x86_64-linux-gnu"
+    end
+    cmd = host_env .. " " .. shell_quote(PYTHON_BIN) .. " " .. shell_quote(CLI_PATH) .. " " .. args .. " 2>&1"
   end
-  local cmd = host_env .. " " .. shell_quote(PYTHON_BIN) .. " " .. shell_quote(CLI_PATH) .. " " .. args .. " 2>&1"
+
   local handle = io.popen(cmd, "r")
   if not handle then
     return '{"error":"Unable to start local Python helper."}'
@@ -56,7 +79,6 @@ local function run_cli(args)
   if output == "" then
     return '{"error":"Empty response from ' .. escape_json(cmd) .. '"}'
   end
-  -- Si la sortie n'est pas du JSON valide, la remonter proprement
   if output:sub(1, 1) ~= "{" and output:sub(1, 1) ~= "[" then
     return '{"error":"' .. escape_json(output) .. '"}'
   end
@@ -68,7 +90,6 @@ function get_hardware()
 end
 
 function check_game(appid, lang)
-  -- Supporte à la fois les appels (appid, lang) et un objet { appid = ..., lang = ... }
   if type(appid) == "table" then
     lang = appid.lang or lang
     appid = appid.appid or appid[1]
