@@ -333,6 +333,28 @@ def score_gpu(raw_name: str) -> tuple[Optional[int], Optional[str], str]:
         est = 100 + (gen - 4) * 90 + tier * 60
         return max(120, est), m.group(0).upper(), "estimated"
 
+    # 3. GPU anciens / séries historiques (ex: "NVIDIA GeForce séries 6", "ATI séries 1300XT", "Radeon HD 4850")
+    m = re.search(r"\bgeforce\s*(?:s[eé]ries?\s*)?([5-9])\b", low)
+    if m:
+        series = int(m.group(1))
+        return 10 + (series - 5) * 10, f"GeForce {series} series", "estimated"
+
+    m = re.search(r"\b(?:ati|radeon)\s*(?:s[eé]ries?\s*)?x?(\d{3,4})(?:xt|pro|hd)?\b", low)
+    if m and "rx " not in low and "r9 " not in low and "r7 " not in low:
+        return 20, m.group(0).upper(), "estimated"
+
+    m = re.search(r"\bradeon\s*hd\s*(\d)\d{3}\b", low)
+    if m:
+        gen = int(m.group(1))
+        return max(15, (gen - 2) * 18), f"Radeon HD {m.group(1)}000", "estimated"
+
+    if any(k in low for k in ("shader model 3", "shader model 2", "directx 9", "dx9")):
+        return 20, "DirectX 9 GPU", "estimated"
+
+    m = re.search(r"\b(128|256|512)\s*(?:mb|mo)\b", low)
+    if m:
+        return 18, f"{m.group(1)} MB GPU", "estimated"
+
     return None, None, "unknown"
 
 
@@ -379,15 +401,23 @@ def score_cpu(raw_name: str) -> tuple[Optional[int], Optional[str], str]:
             est = int(est * 0.88)
         return est, f"Ryzen {tier} {gen}000", "estimated"
 
-    # 5. Fallback générique ("quad core", "dual core", "4 cores")
-    if "octa" in low or "8 core" in low or "8 cœurs" in low:
+    # 5. Fallback générique ("quad core", "double cœur", "dual core", "4 cores", "2.0 GHz")
+    if any(k in low for k in ("octa", "8 core", "8-core", "8 cœur", "8 coeur")):
         return 350, "8 cœurs", "estimated"
-    if "hexa" in low or "6 core" in low or "6 cœurs" in low:
+    if any(k in low for k in ("hexa", "6 core", "6-core", "6 cœur", "6 coeur")):
         return 280, "6 cœurs", "estimated"
-    if "quad" in low or "4 core" in low or "4 cœurs" in low:
+    if any(k in low for k in ("quad", "4 core", "4-core", "4 cœur", "4 coeur")):
         return 170, "4 cœurs", "estimated"
-    if "dual" in low or "2 core" in low or "2 cœurs" in low:
+    if any(k in low for k in ("triple", "tri-core", "3 core", "3 cœur", "3 coeur")):
+        return 125, "3 cœurs", "estimated"
+    if any(k in low for k in ("dual", "double cœur", "double coeur", "2 core", "2-core", "2 cœur", "2 coeur")):
         return 100, "2 cœurs", "estimated"
+    if any(k in low for k in ("single core", "single-core", "mono cœur", "mono coeur", "pentium", "celeron", "athlon")):
+        return 60, "CPU ancien", "estimated"
+    m = re.search(r"\b(\d+(?:[.,]\d+)?)\s*ghz\b", low)
+    if m:
+        ghz = float(m.group(1).replace(",", "."))
+        return max(50, min(180, int(ghz * 40))), f"{ghz} GHz", "estimated"
 
     return None, None, "unknown"
 

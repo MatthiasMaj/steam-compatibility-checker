@@ -36,6 +36,9 @@ def _compare_numeric(local_val: Optional[float], min_val: Optional[float], rec_v
     if rec_val is not None and local_val >= rec_val:
         return "recommended"
     if min_val is not None and local_val >= min_val:
+        # Si aucune config recommandée n'est indiquée (anciens jeux), large marge >= 1.5x => Vert
+        if rec_val is None and local_val >= min_val * 1.5:
+            return "recommended"
         return "minimum"
     if min_val is None and rec_val is not None and local_val < rec_val:
         return "minimum" if local_val >= rec_val * 0.75 else "insufficient"
@@ -53,6 +56,9 @@ def _compare_scores(
     if rec_score is not None and local_score >= rec_score * 0.95:
         return "recommended"
     if min_score is not None and local_score >= min_score * 0.95:
+        # Si aucune config recommandée n'est indiquée (anciens jeux), large marge >= 1.5x => Vert
+        if rec_score is None and local_score >= min_score * 1.5:
+            return "recommended"
         return "minimum"
     if min_score is None and rec_score is not None:
         return "minimum" if local_score >= rec_score * 0.65 else "insufficient"

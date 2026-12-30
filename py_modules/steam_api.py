@@ -119,7 +119,10 @@ def parse_requirements_html(req_html: str) -> dict[str, Any]:
             result["ram_gb"] = _extract_gb(value)
         elif any(k in low_label for k in ("graphics", "graphiques", "carte graphique", "gpu", "video")):
             result["gpu"] = value
-        elif any(k in low_label for k in ("storage", "espace disque", "stockage", "hard drive", "disk")):
+        elif any(
+            k in low_label
+            for k in ("storage", "espace disque", "stockage", "disque dur", "hard drive", "disk")
+        ):
             result["storage_raw"] = value
             result["storage_gb"] = _extract_gb(value)
         elif "directx" in low_label:
