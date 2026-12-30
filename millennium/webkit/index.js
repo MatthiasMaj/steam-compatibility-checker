@@ -33,9 +33,9 @@
         unknown: "À vérifier",
       },
       status: {
-        recommended: "OK (Rec)",
-        minimum: "OK (Min)",
-        insufficient: "Insuffisant",
+        recommended: "Min: ✓  Rec: ✓",
+        minimum: "Min: ✓  Rec: ✕",
+        insufficient: "Min: ✕",
         unknown: "Inconnu",
       },
     },
@@ -57,9 +57,9 @@
         unknown: "Needs check",
       },
       status: {
-        recommended: "OK (Rec)",
-        minimum: "OK (Min)",
-        insufficient: "Too low",
+        recommended: "Min: ✓  Rec: ✓",
+        minimum: "Min: ✓  Rec: ✕",
+        insufficient: "Min: ✕",
         unknown: "Unknown",
       },
     },
@@ -230,6 +230,14 @@
             <span>${level.icon}</span>
             <span>${escapeHtml(levelLabel)}</span>
           </span>
+          ${
+            report.overall === "recommended" || report.overall === "minimum"
+              ? `<span style="display:inline-block;padding:3px 9px;border-radius:999px;background:#1f6f43;color:#d8ffe8;font-weight:700;font-size:11px;">Min: ✓</span>` +
+                (report.overall === "recommended"
+                  ? `<span style="display:inline-block;padding:3px 9px;border-radius:999px;background:#1f6f43;color:#d8ffe8;font-weight:700;font-size:11px;">Rec: ✓</span>`
+                  : `<span style="display:inline-block;padding:3px 9px;border-radius:999px;background:#8a5a00;color:#fff1c2;font-weight:700;font-size:11px;">Rec: ✕</span>`)
+              : ""
+          }
           <span style="display:inline-block;padding:3px 10px;border-radius:999px;background:${pColor.bg};color:${pColor.fg};font-weight:700;font-size:12px;">
             ${escapeHtml(report.protondb?.label || "ProtonDB")}
           </span>
