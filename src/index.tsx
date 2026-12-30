@@ -314,8 +314,8 @@ const Content: React.FC = () => {
 };
 
 export default definePlugin(() => ({
-  name: "Steam Compat Checker",
-  title: <div className={staticClasses.Title}>Steam Compat Checker</div>,
+  name: "Steam Compatibility Checker",
+  title: <div className={staticClasses.Title}>Steam Compatibility Checker</div>,
   content: <Content />,
   icon: <FaMicrochip />,
 }));
