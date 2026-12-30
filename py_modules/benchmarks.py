@@ -347,16 +347,26 @@ def score_gpu(raw_name: str) -> tuple[Optional[int], Optional[str], str]:
         series = int(m.group(1))
         return 10 + (series - 5) * 10, f"GeForce {series} series", "estimated"
 
+    m = re.search(r"\bgeforce\s*([6-9])\d{3}\b", norm)
+    if m:
+        series = int(m.group(1))
+        return 15 + (series - 6) * 8, f"GeForce {series}000", "estimated"
+
     m = re.search(r"\b(?:ati\s*(?:s[eé]ries?\s*)?x?(\d{3,4})|radeon\s+x(\d{3,4}))(?:xt|pro|hd)?\b", norm)
     if m:
         num = int(m.group(1) or m.group(2))
         if num < 2000:
             return 20, m.group(0).upper(), "estimated"
 
-    m = re.search(r"\bradeon\s*hd\s*(\d)\d{3}\b", norm)
+    m = re.search(r"\b(?:amd|ati|radeon)\s*hd\s*([2-7])[x\d]{3}\b", norm)
     if m:
         gen = int(m.group(1))
-        return max(15, (gen - 2) * 18), f"Radeon HD {m.group(1)}000", "estimated"
+        return max(15, (gen - 1) * 14), f"Radeon HD {gen}000", "estimated"
+
+    m = re.search(r"\bintel\s*hd\s*(?:graphics\s*)?([2-5])\d{3}\b", norm)
+    if m:
+        gen = int(m.group(1))
+        return max(15, (gen - 1) * 10), f"Intel HD {gen}000", "estimated"
 
     if any(k in low for k in ("shader model 3", "shader model 2", "directx 9", "dx9")):
         return 20, "DirectX 9 GPU", "estimated"
