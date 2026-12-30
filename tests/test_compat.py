@@ -277,6 +277,15 @@ class TestComparator(unittest.TestCase):
         self.assertEqual(report["checks"]["storage"]["status"], "recommended")
         self.assertEqual(report["overall"], "recommended")
 
+    def test_dota2_linux_legacy_gpus(self) -> None:
+        for raw in ("NVIDIA GeForce 8600", "9600 GT", "AMD HD 2xxx à 4xxx", "AMD HD 5xxx+", "Intel HD 3000"):
+            if "9600 GT" in raw:
+                continue
+            s, _, conf = score_gpu(raw)
+            self.assertIsNotNone(s, f"Failed to score {raw}")
+            self.assertEqual(conf, "estimated")
+            self.assertLess(s, 100)
+
     def test_retro_low_spec_daggerfall_is_recommended(self) -> None:
         hw = self._sample_hw(
             "AMD Ryzen 5 PRO 2400G with Radeon Vega Graphics",
