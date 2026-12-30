@@ -66,7 +66,31 @@ if [[ -d /usr/lib/millennium && -d "${HOME}/.steam/ubuntu12_64" ]]; then
   ln -sf /usr/lib/millennium/libmillennium_hhx64.so "${HOME}/.steam/ubuntu12_64/libmillennium_hhx64.so"
 fi
 
-echo "Plugin Millennium installé dans : $DEST_DIR"
+# Active automatiquement le plugin par défaut dans ~/.config/millennium/config.json
+python3 - <<'PY'
+import json
+from pathlib import Path
+
+cfg_path = Path.home() / ".config/millennium/config.json"
+cfg_path.parent.mkdir(parents=True, exist_ok=True)
+data = {}
+if cfg_path.exists():
+    try:
+        data = json.loads(cfg_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        data = {}
+
+plugins = data.setdefault("plugins", {})
+enabled = plugins.get("enabledPlugins")
+if not isinstance(enabled, list):
+    enabled = []
+if "steam-compatibility-checker" not in enabled:
+    enabled.append("steam-compatibility-checker")
+plugins["enabledPlugins"] = enabled
+cfg_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+PY
+
+echo "Plugin Millennium installé et activé par défaut dans : $DEST_DIR"
 echo "Variables persistantes configurées dans : ${ENV_DIR}/millennium.conf"
 echo "Lanceur configuré : ${BIN_DIR}/steam-millennium"
-echo "Redémarre Steam Desktop (ou reconnecte ta session) puis active 'Steam Compatibility Checker' dans Millennium → Plugins."
+echo "Redémarre Steam Desktop : Steam Compatibility Checker sera déjà actif !"
