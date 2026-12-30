@@ -234,6 +234,19 @@ class TestComparator(unittest.TestCase):
         self.assertGreater(s_5600xt, 300)
         self.assertGreater(s_6700xt, s_5600xt)
 
+    def test_cpu_intel_hyphenless_and_no_ryzen_collision(self) -> None:
+        s_i7_2600, l_i7_2600, c1 = score_cpu("Intel Core i7-2600K")
+        s_i5_8400, l_i5_8400, c2 = score_cpu("Intel Core i5 8400")
+        s_mhz, l_mhz, c3 = score_cpu("2600 MHz Dual-core")
+        s_r5_2600, l_r5_2600, c4 = score_cpu("AMD Ryzen 5 2600")
+        self.assertEqual((l_i7_2600, c1), ("I7-2600", "exact"))
+        self.assertEqual((l_i5_8400, c2), ("I5-8400", "exact"))
+        self.assertEqual((l_mhz, c3), ("2 cœurs", "estimated"))
+        self.assertEqual((l_r5_2600, c4), ("2600", "exact"))
+        self.assertLess(s_i7_2600, s_r5_2600)
+        self.assertLess(s_mhz, s_r5_2600)
+        self.assertEqual(s_i5_8400, 300)
+
 
 if __name__ == "__main__":
     unittest.main()
