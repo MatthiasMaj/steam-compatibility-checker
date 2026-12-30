@@ -13,7 +13,7 @@ from typing import Any, Optional
 
 from .i18n import normalize_lang, steam_api_language
 
-USER_AGENT = "SteamCompatCheckerDecky/1.0 (Linux; SteamOS)"
+USER_AGENT = "SteamCompatibilityChecker/1.0 (Linux; SteamOS)"
 CACHE_TTL_SECONDS = 3600
 
 _cache: dict[str, tuple[float, Any]] = {}
