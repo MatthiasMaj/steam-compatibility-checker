@@ -145,12 +145,25 @@
   }
 
   function findInsertTarget() {
-    return (
+    // Priorité : tout en haut de la colonne gauche (juste sous la vidéo/captures et la barre Liste de souhaits),
+    // AVANT les bannières Steam Awards, publicités de collection, accès anticipé, etc.
+    const leftCol = document.querySelector(".leftcol.game_description_column");
+    if (leftCol) {
+      return { node: leftCol, mode: "prepend" };
+    }
+    const purchase =
       document.querySelector(".game_area_purchase") ||
-      document.querySelector("#game_area_purchase") ||
+      document.querySelector("#game_area_purchase");
+    if (purchase && purchase.parentNode) {
+      return { node: purchase, mode: "before" };
+    }
+    const fallback =
       document.querySelector(".rightcol.game_meta_data") ||
-      document.querySelector(".apphub_HomeHeaderContent")
-    );
+      document.querySelector(".apphub_HomeHeaderContent");
+    if (fallback && fallback.parentNode) {
+      return { node: fallback, mode: "before" };
+    }
+    return null;
   }
 
   function renderLoading(target) {
@@ -160,7 +173,7 @@
     const box = document.createElement("div");
     box.id = BANNER_ID;
     box.style.cssText = [
-      "margin: 12px 0",
+      "margin: 0 0 14px 0",
       "padding: 12px 14px",
       "border-radius: 4px",
       "background: #1b2838",
@@ -170,7 +183,11 @@
       "font-size: 13px",
     ].join(";");
     box.textContent = t.loading;
-    target.parentNode.insertBefore(box, target);
+    if (target.mode === "prepend") {
+      target.node.insertBefore(box, target.node.firstChild);
+    } else {
+      target.node.parentNode.insertBefore(box, target.node);
+    }
     return box;
   }
 
@@ -283,7 +300,7 @@
     console.log("[SteamCompatChecker] Detected AppID:", appid);
 
     const target = findInsertTarget();
-    if (!target || !target.parentNode) {
+    if (!target) {
       console.warn("[SteamCompatChecker] Insert target not found on page.");
       return;
     }
