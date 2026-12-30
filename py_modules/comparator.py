@@ -142,17 +142,19 @@ def _aggregate_hardware_verdict(
     gpu_status: str,
     ram_status: str,
     storage_status: str,
+    cpu_specified: bool = True,
+    gpu_specified: bool = True,
 ) -> str:
     all_statuses = [cpu_status, gpu_status, ram_status, storage_status]
     if "insufficient" in all_statuses:
         return "insufficient"
-    # Ne jamais déclarer "recommended" si le CPU ou le GPU n'a pas pu être évalué
-    if cpu_status == "unknown" or gpu_status == "unknown":
+    # Ne jamais déclarer "recommended" si un CPU/GPU EXIGÉ par le jeu n'a pas pu être évalué
+    if (cpu_specified and cpu_status == "unknown") or (gpu_specified and gpu_status == "unknown"):
         return "unknown"
     if "minimum" in all_statuses:
         return "minimum"
-    if ram_status == "unknown" and storage_status == "unknown":
-        return "recommended"
+    if all(s == "unknown" for s in all_statuses):
+        return "unknown"
     return "recommended"
 
 
@@ -199,7 +201,16 @@ def compare_compatibility(
     )
 
     os_platform = str(hardware.get("os", {}).get("platform") or "linux").lower()
-    hw_verdict = _aggregate_hardware_verdict(cpu_status, gpu_status, ram_status, storage_status)
+    cpu_specified = bool(min_req.get("cpu") or rec_req.get("cpu"))
+    gpu_specified = bool(min_req.get("gpu") or rec_req.get("gpu"))
+    hw_verdict = _aggregate_hardware_verdict(
+        cpu_status,
+        gpu_status,
+        ram_status,
+        storage_status,
+        cpu_specified=cpu_specified,
+        gpu_specified=gpu_specified,
+    )
     proton_info = _os_compat_status(os_platform, app_info, protondb, lang=norm_lang)
 
     # Verdict global combinant matériel et compatibilité OS / ProtonDB

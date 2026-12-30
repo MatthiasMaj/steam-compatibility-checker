@@ -375,7 +375,7 @@ def score_gpu(raw_name: str) -> tuple[Optional[int], Optional[str], str]:
     if m:
         return 18, f"{m.group(1)} MB GPU", "estimated"
 
-    m = re.search(r"\bopengl\s*([2-4])(?:\.\d)?\b", low)
+    m = re.search(r"\bopen\s*gl\s*([2-4])(?:\.\d)?\b", low)
     if m:
         gl_major = int(m.group(1))
         return {2: 30, 3: 55, 4: 90}[gl_major], f"OpenGL {gl_major} GPU", "estimated"
