@@ -351,9 +351,24 @@ def score_gpu(raw_name: str) -> tuple[Optional[int], Optional[str], str]:
     if any(k in low for k in ("shader model 3", "shader model 2", "directx 9", "dx9")):
         return 20, "DirectX 9 GPU", "estimated"
 
+    # 4. Exigences génériques par VRAM ("4 GB of VRAM minimum") ou OpenGL ("OpenGL 2.1")
+    m = re.search(r"\b(\d{1,2})\s*(?:gb|go)\s*(?:of\s*)?(?:vram|video\s*(?:ram|memory)|m[eé]moire\s*vid[eé]o|dedicated)\b", low)
+    if not m:
+        m = re.search(r"\b(?:vram|video\s*(?:ram|memory))\s*(?:of|:)?\s*(\d{1,2})\s*(?:gb|go)\b", low)
+    if m:
+        vram_gb = int(m.group(1))
+        vram_map = {1: 45, 2: 75, 3: 110, 4: 120 if ("opengl 2" in low or "2012" in low) else 150, 6: 230, 8: 310, 10: 400, 12: 470, 16: 600}
+        est = vram_map.get(vram_gb, max(45, vram_gb * 38))
+        return est, f"{vram_gb} GB VRAM GPU", "estimated"
+
     m = re.search(r"\b(128|256|512)\s*(?:mb|mo)\b", low)
     if m:
         return 18, f"{m.group(1)} MB GPU", "estimated"
+
+    m = re.search(r"\bopengl\s*([2-4])(?:\.\d)?\b", low)
+    if m:
+        gl_major = int(m.group(1))
+        return {2: 30, 3: 55, 4: 90}[gl_major], f"OpenGL {gl_major} GPU", "estimated"
 
     return None, None, "unknown"
 

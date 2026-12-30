@@ -26,6 +26,11 @@ def _best_required_score(req_text: Optional[str], scorer) -> tuple[Optional[int]
         # Tentative sur la chaîne brute
         return scorer(req_text)
 
+    # Si une exigence GPU précise (modèle ou VRAM) est présente, ignorer les fragments purement API (ex: "OpenGL 2.1")
+    non_api = [item for item in scored if not item[1].startswith("OpenGL ")]
+    if non_api:
+        scored = non_api
+
     scored.sort(key=lambda item: item[0])
     return scored[0]
 
