@@ -4,117 +4,140 @@
 
 # Steam Compatibility Checker
 
-> **Instantly check whether your Linux / SteamOS PC (desktop or laptop) can run a Steam game — hardware + ProtonDB — with 100% local comparison.**
+> **Instantly check whether your PC or Mac (Linux / SteamOS, Windows, macOS) can run any Steam game — hardware + OS/ProtonDB compatibility — with 100% local comparison.**
 
-[![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20SteamOS-1b2838)](#quick-install)
+[![Platforms](https://img.shields.io/badge/platforms-Linux%20%7C%20SteamOS%20%7C%20Windows%20%7C%20macOS-1b2838)](#features)
 [![Languages](https://img.shields.io/badge/i18n-EN%20%7C%20FR-66c0f4)](#bilingual-support)
 [![Privacy](https://img.shields.io/badge/PC%20specs-100%25%20local-2e8b57)](#privacy)
+[![Millennium](https://img.shields.io/badge/Millennium-v3%20Lua-5c7e9e)](#installation)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 ---
 
-## Why this project?
+## Color-coded verdicts
 
-On Linux and SteamOS, knowing whether a game will run smoothly requires checking **two things**:
-1. **Your hardware** (CPU, dedicated GPU or integrated APU, RAM, free disk space).
-2. **Linux / ProtonDB compatibility** (native Linux support or community rating: *Platinum / Gold / Silver / Bronze / Borked*).
+When you open a game's store page inside **Steam Desktop**, a Steam-styled banner appears right above the purchase box:
 
-**Steam Compatibility Checker** combines both in a single *Linux-first* tool without ever sending your PC specs to any remote server.
+| Color | Status | Meaning |
+| :--- | :--- | :--- |
+| **Green** | **Recommended** | Everything is OK: recommended specs met + compatible OS / ProtonDB *Platinum* or *Gold*. |
+| **Orange** | **Minimum / Tweaks** | Tight / may lag or need settings tweaks: minimum specs met, or ProtonDB *Silver* / *Bronze*, or non-native macOS. |
+| **Red** | **Insufficient / Incompatible** | Likely won't run properly: below minimum hardware requirements or ProtonDB *Borked*. |
+
+Click **Show details** to expand the component-by-component comparison (**CPU, GPU, RAM, free storage**).
+
+---
+
+## How it works
+
+```text
+Steam Store Page (store.steampowered.com/app/<id>)
+        │
+        ▼  Injected in Millennium v3 isolated CDP world (.millennium/Dist/webkit.js — bypasses Steam CSP)
+  Banner UI (EN / FR)
+        │
+        ▼  window.Millennium.callServerMethod(...)
+  Native Millennium v3 Lua backend (millennium/backend/main.lua)
+        │
+        ▼  Runs locally (cross-platform: Linux SteamRT3, Windows, macOS)
+  Python engine (cli_json.py + py_modules/)
+        ├── hardware.py    → Detects local CPU, GPU/APU, RAM, free disk, OS, desktop/laptop
+        ├── benchmarks.py  → Local static relative performance table (NVIDIA, AMD, Intel, Apple M1–M4)
+        ├── steam_api.py   → Read-only public game requirements (Steam API) & ProtonDB summary
+        ├── i18n.py        → French / English localization
+        └── comparator.py  → Produces final local verdict (Green / Orange / Red)
+```
+
+- **No Python backend legacy warning**: Millennium v3 deprecated direct Python backends. This plugin uses a native **Lua v3 backend** (`backendType: "lua"`) that delegates computation to the shared Python engine so all frontends share a single codebase.
+- **No Steam CSP issues**: the webkit overlay is installed at `.millennium/Dist/webkit.js` so Millennium executes it inside an isolated CDP world instead of a blocked external `<script>` tag.
+- **Enabled by default**: both installers (`install.sh` and `install.ps1`) automatically register `"steam-compatibility-checker"` in Millennium's `config.json`.
 
 ---
 
 ## Features
 
-- **Automatic hardware detection** (desktop & laptop):
-  - CPU (Intel Core, AMD Ryzen, `G` / `PRO G` APUs)
-  - Dedicated GPU or integrated graphics (including `lspci` codenames such as `Raven Ridge` → `Vega 11`)
-  - Total RAM and real free disk space
-  - Laptop/desktop detection with realistic mobile GPU/CPU weighting
-- **ProtonDB & native Linux status**:
-  - Detects native Linux releases
-  - Displays the ProtonDB tier and community report count
-- **Bilingual (English & French)**:
-  - Auto-detects system/browser/Steam locale (`fr` / `en`)
-  - Includes a language switch in the Decky panel, companion app, and CLI (`--lang fr|en`)
-- **One Python core (`py_modules/`), multiple frontends**:
+- **Cross-platform hardware detection** (desktop & laptop):
+  - **Linux / SteamOS**: `/proc/cpuinfo`, `/proc/meminfo`, `lspci` (handles AMD APU codenames like `Raven Ridge` → `Vega 11`), free disk space, laptop battery check.
+  - **Windows**: PowerShell `Get-CimInstance` (`Win32_Processor`, `Win32_ComputerSystem` + `ctypes` fallback, `Win32_VideoController` with dedicated GPU priority, `Win32_Battery`).
+  - **macOS**: `sysctl`, `system_profiler SPDisplaysDataType`, `sw_vers`, Apple Silicon **M1 / M2 / M3 / M4** (base, Pro, Max, Ultra) & Intel Macs.
+- **OS-aware compatibility**:
+  - **Linux / SteamOS**: detects native Linux builds or queries **ProtonDB** rating + report count.
+  - **Windows**: marks games as **Native Windows** (ignores ProtonDB).
+  - **macOS**: reads `mac_requirements` and displays **Native macOS** or **Not native macOS**.
+- **One Python core, multiple frontends**:
+  - **Steam Desktop** → **Millennium v3** plugin (`millennium/`)
   - **SteamOS / Gaming Mode** → **Decky Loader** plugin (`src/`, `main.py`, `plugin.json`)
-  - **Steam Desktop (`.deb`)** → **Millennium** adapter (`millennium/`) showing a banner right on Steam store pages
-  - **Any Steam (Snap, Flatpak, `.deb`, SteamOS)** → Local companion web app (`desktop_app/`)
-  - **Terminal** → Quick CLI checker (`cli_check.py`)
-- **Adaptive installer** (`install.sh`) that automatically detects Steam type (Snap / Flatpak / `.deb`), Decky Loader, and Millennium.
+  - **Any Steam (Snap, Flatpak, `.deb`, Windows, macOS)** → Local companion web app (`desktop_app/`)
+  - **Terminal** → Standalone CLI (`cli_check.py`)
+
+---
+
+## Bilingual support
+
+The entire solution and documentation are available in **English** and **French**:
+- Auto-detects system / browser / Steam page language (`en` / `fr`).
+- Includes a **FR / EN** switch in the companion web app and Decky Loader panel.
+- CLI accepts `--lang en` or `--lang fr`.
+- Documentation: [`README.md`](README.md) (English) | [`README.fr.md`](README.fr.md) (Français).
 
 ---
 
 ## Privacy
 
-**No information about your PC ever leaves your machine.**
+**No information about your PC or Mac ever leaves your machine.**
 
-- Hardware detection (`/proc/cpuinfo`, `/proc/meminfo`, `lspci`, disk usage, `/etc/os-release`), the CPU/GPU scoring table, and the comparison logic are **100% local**.
+- Hardware detection, the CPU/GPU scoring table, and the comparison logic run **100% locally**.
 - Only public game metadata is fetched read-only:
   - `store.steampowered.com/api/appdetails?appids=<id>&l=english|french`
   - `www.protondb.com/api/v1/reports/summaries/<id>.json`
   - `store.steampowered.com/api/storesearch/?term=<title>` *(only when searching by name)*
-- The local companion app binds strictly to `127.0.0.1`.
+- The companion web app listens exclusively on `127.0.0.1`.
 
 ---
 
-## Quick install
+## Installation
 
+### 1. Steam Desktop (Millennium v3) — **enabled automatically**
+
+**Linux / macOS:**
 ```bash
 git clone https://github.com/MatthiasMaj/steam-compatibility-checker.git
 cd steam-compatibility-checker
-chmod +x install.sh
-./install.sh
+chmod +x millennium/install.sh
+./millennium/install.sh
 ```
+On Linux, `millennium/install.sh` automatically:
+- installs the plugin + `.millennium/Dist/webkit.js`,
+- enables `"steam-compatibility-checker"` in `~/.config/millennium/config.json`,
+- configures persistent `MILLENNIUM__*` variables in `~/.config/environment.d/millennium.conf`,
+- sets up `~/.local/bin/steam-millennium` and updates `~/.local/share/applications/steam.desktop`,
+- repairs SteamRT3 Millennium symlinks inside `~/.steam/` if needed.
 
----
-
-## Usage
-
-### CLI (no Decky or Millennium required)
-```bash
-python3 cli_check.py                 # Show detected hardware
-python3 cli_check.py 1091500         # Check Cyberpunk 2077
-python3 cli_check.py --lang en "Elden Ring"
-python3 cli_check.py --lang fr "Elden Ring"
+**Windows (PowerShell):**
+```powershell
+git clone https://github.com/MatthiasMaj/steam-compatibility-checker.git
+cd steam-compatibility-checker\millennium
+.\install.ps1
 ```
+Restart Steam Desktop — the plugin is already active!
 
-### Local companion app
-```bash
-python3 desktop_app/server.py
-```
-Opens `http://127.0.0.1:47832` (supports game title, AppID, or Steam URL).
-
-### Decky Loader plugin (SteamOS / Big Picture)
+### 2. SteamOS / Gaming Mode (Decky Loader)
 ```bash
 npm install && npm run build
 ```
 
-### Millennium plugin (Steam Desktop `.deb`)
+### 3. Local companion app (no Millennium/Decky required)
 ```bash
-cd millennium
-./install.sh
+python3 desktop_app/server.py
 ```
-Restart Steam Desktop and enable **Steam Compatibility Checker** under **Steam → Millennium → Plugins**.
+Opens `http://127.0.0.1:47832` (search by game name, AppID, or Steam URL).
 
----
-
-## Repository structure
-
-```text
-steam-compatibility-checker/
-├── py_modules/          # Independent Python core (hardware, scores, Steam/ProtonDB, i18n, comparator)
-├── src/                 # React / TypeScript UI for Decky Loader
-├── main.py              # Decky Loader backend entrypoint
-├── plugin.json          # Decky Loader manifest
-├── millennium/          # Millennium adapter for Steam Desktop (backend + webkit)
-├── desktop_app/         # Local web companion app (Python stdlib + HTML/JS)
-├── cli_check.py         # Standalone CLI tester
-├── install.sh           # Adaptive installer
-├── tests/               # Python unit tests
-├── ROADMAP.md           # Bilingual roadmap
-├── README.md            # English documentation
-└── README.fr.md         # Documentation française
+### 4. CLI
+```bash
+python3 cli_check.py                         # Show detected hardware
+python3 cli_check.py 1091500                 # Check Cyberpunk 2077
+python3 cli_check.py --lang en "Elden Ring"
+python3 cli_check.py --lang fr "Elden Ring"
 ```
 
 ---
