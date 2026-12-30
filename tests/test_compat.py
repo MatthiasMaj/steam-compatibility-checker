@@ -149,6 +149,27 @@ class TestComparator(unittest.TestCase):
         self.assertEqual(report["checks"]["gpu"]["status"], "unknown")
         self.assertEqual(report["overall"], "unknown")
 
+    def test_windows_ignores_protondb_borked(self) -> None:
+        hw = self._sample_hw("AMD Ryzen 5 5600X", "NVIDIA GeForce RTX 4060", 16.0, 200.0)
+        hw["os"] = {"name": "Windows 11", "id": "windows", "platform": "windows", "kernel": "10.0", "is_steamos": False}
+        proton = {"available": True, "tier": "borked", "total_reports": 300}
+        report = compare_compatibility(hw, self._sample_app(), proton, lang="en")
+        self.assertEqual(report["overall"], "recommended")
+        self.assertEqual(report["protondb"]["label"], "Native Windows")
+
+    def test_macos_apple_silicon_scores_and_non_native(self) -> None:
+        hw = self._sample_hw("Apple M3 Pro", "Apple M3 Pro", 18.0, 250.0)
+        hw["os"] = {"name": "macOS 15", "id": "macos", "platform": "macos", "kernel": "24.0", "is_steamos": False}
+        app = self._sample_app()
+        app["native_mac"] = False
+        proton = {"available": False, "tier": "unknown", "total_reports": 0}
+        report = compare_compatibility(hw, app, proton, lang="fr")
+        self.assertEqual(report["checks"]["cpu"]["local_match"], "M3 PRO")
+        self.assertEqual(report["checks"]["gpu"]["local_match"], "APPLE M3 PRO")
+        self.assertEqual(report["checks"]["gpu"]["status"], "minimum")
+        self.assertEqual(report["protondb"]["status"], "warning")
+        self.assertEqual(report["overall"], "minimum")
+
 
 if __name__ == "__main__":
     unittest.main()
