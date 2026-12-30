@@ -203,9 +203,9 @@
           unknown: "? À vérifier"
         },
         status: {
-          recommended: "OK (Rec)",
-          minimum: "OK (Min)",
-          insufficient: "Insuffisant",
+          recommended: "Min: ✓  Rec: ✓",
+          minimum: "Min: ✓  Rec: ✕",
+          insufficient: "Min: ✕",
           unknown: "Inconnu"
         }
       },
@@ -237,9 +237,9 @@
           unknown: "? Needs check"
         },
         status: {
-          recommended: "OK (Rec)",
-          minimum: "OK (Min)",
-          insufficient: "Too low",
+          recommended: "Min: ✓  Rec: ✓",
+          minimum: "Min: ✓  Rec: ✕",
+          insufficient: "Min: ✕",
           unknown: "Unknown"
         }
       }
@@ -315,6 +315,9 @@
         <h2 style="margin:0 0 8px;color:#fff;font-size:20px;">${esc(r.name)}</h2>
         <div class="badges">
           <span class="badge verdict-${esc(r.overall)}">${esc(t.verdict[r.overall] || r.overall)}</span>
+          ${r.overall === "recommended" || r.overall === "minimum"
+            ? `<span class="badge verdict-recommended">Min: ✓</span><span class="badge ${r.overall === "recommended" ? "verdict-recommended" : "verdict-minimum"}">${r.overall === "recommended" ? "Rec: ✓" : "Rec: ✕"}</span>`
+            : ""}
           <span class="badge proton-${esc(pTier)}">${esc(r.protondb?.label || "ProtonDB")}</span>
           ${r.protondb?.url ? `<a href="${esc(r.protondb.url)}" target="_blank" style="color:var(--accent);font-size:12px;">${esc(t.viewProton)}</a>` : ""}
         </div>
