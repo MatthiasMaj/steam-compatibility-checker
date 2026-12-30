@@ -5,9 +5,9 @@ set -euo pipefail
 # Decky Loader, Millennium) et installe uniquement les intégrations adaptées + l'app compagnon.
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-APP_DESKTOP_FILE="${HOME}/.local/share/applications/steam-compat-checker.desktop"
+APP_DESKTOP_FILE="${HOME}/.local/share/applications/steam-compatibility-checker.desktop"
 
-echo "=== Steam Compat Checker — Détection de l'environnement ==="
+echo "=== Steam Compatibility Checker — Détection de l'environnement ==="
 
 # 1. Détection de Steam
 STEAM_TYPE="inconnu"
@@ -33,7 +33,7 @@ INSTALLED=()
 # 2. Intégration Decky Loader (SteamOS / Gaming Mode)
 DECKY_DIR="${HOME}/homebrew/plugins"
 if [[ -d "$DECKY_DIR" ]]; then
-  DEST_DECKY="${DECKY_DIR}/steam-compat-checker"
+  DEST_DECKY="${DECKY_DIR}/steam-compatibility-checker"
   mkdir -p "$DEST_DECKY"
   rm -rf "$DEST_DECKY/py_modules" "$DEST_DECKY/dist"
   cp "$REPO_ROOT/plugin.json" "$DEST_DECKY/"
@@ -58,7 +58,7 @@ fi
 
 if [[ "$MILLENNIUM_BIN_FOUND" -eq 1 && "$STEAM_TYPE" != "snap" ]]; then
   "$REPO_ROOT/millennium/install.sh"
-  INSTALLED+=("Millennium (${HOME}/.local/share/millennium/plugins/steam-compat-checker)")
+  INSTALLED+=("Millennium (${HOME}/.local/share/millennium/plugins/steam-compatibility-checker)")
 elif [[ "$STEAM_TYPE" == "snap" ]]; then
   echo "• Millennium : ignoré (Steam est installé en Snap, incompatible avec Millennium)."
 else
@@ -71,14 +71,14 @@ chmod +x "$REPO_ROOT/desktop_app/server.py"
 cat > "$APP_DESKTOP_FILE" <<EOF
 [Desktop Entry]
 Type=Application
-Name=Steam Compat Checker
+Name=Steam Compatibility Checker
 Comment=Vérifie la compatibilité matérielle et ProtonDB de vos jeux Steam
 Exec=/usr/bin/env python3 ${REPO_ROOT}/desktop_app/server.py
 Icon=utilities-system-monitor
 Terminal=false
 Categories=Game;Utility;
 EOF
-INSTALLED+=("App compagnon locale (menu Applications → Steam Compat Checker)")
+INSTALLED+=("App compagnon locale (menu Applications → Steam Compatibility Checker)")
 echo "• App compagnon installée -> lanceable depuis le menu Applications ou via:"
 echo "  python3 $REPO_ROOT/desktop_app/server.py"
 

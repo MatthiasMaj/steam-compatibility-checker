@@ -1,4 +1,4 @@
-# Roadmap / Feuille de route — Steam Compat Checker
+# Roadmap / Feuille de route — Steam Compatibility Checker
 
 ## English
 - [ ] Validate in Steam Desktop (native `.deb` + Millennium) and SteamOS (Decky Loader).

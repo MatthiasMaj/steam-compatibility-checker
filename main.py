@@ -1,4 +1,4 @@
-"""Point d'entrée backend Decky Loader pour Steam Compat Checker."""
+"""Point d'entrée backend Decky Loader pour Steam Compatibility Checker."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ class Plugin:
         self._hardware_cache = detect_hardware()
         if decky:
             decky.logger.info(
-                "Steam Compat Checker initialisé — CPU: %s | GPU: %s | RAM: %s Go",
+                "Steam Compatibility Checker initialisé — CPU: %s | GPU: %s | RAM: %s Go",
                 self._hardware_cache["cpu"]["name"],
                 self._hardware_cache["gpu"]["name"],
                 self._hardware_cache["ram_gb"],
@@ -36,7 +36,7 @@ class Plugin:
 
     async def _unload(self) -> None:
         if decky:
-            decky.logger.info("Steam Compat Checker déchargé.")
+            decky.logger.info("Steam Compatibility Checker déchargé.")
 
     async def get_hardware(self, force_refresh: bool = False) -> dict[str, Any]:
         """Retourne la configuration matérielle détectée sur la machine."""

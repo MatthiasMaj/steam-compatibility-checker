@@ -2,7 +2,7 @@
   <strong>English</strong> | <a href="README.fr.md">Français</a>
 </p>
 
-# Steam Compat Checker
+# Steam Compatibility Checker
 
 > **Instantly check whether your Linux / SteamOS PC (desktop or laptop) can run a Steam game — hardware + ProtonDB — with 100% local comparison.**
 
@@ -19,7 +19,7 @@ On Linux and SteamOS, knowing whether a game will run smoothly requires checking
 1. **Your hardware** (CPU, dedicated GPU or integrated APU, RAM, free disk space).
 2. **Linux / ProtonDB compatibility** (native Linux support or community rating: *Platinum / Gold / Silver / Bronze / Borked*).
 
-**Steam Compat Checker** combines both in a single *Linux-first* tool without ever sending your PC specs to any remote server.
+**Steam Compatibility Checker** combines both in a single *Linux-first* tool without ever sending your PC specs to any remote server.
 
 ---
 
@@ -61,8 +61,8 @@ On Linux and SteamOS, knowing whether a game will run smoothly requires checking
 ## Quick install
 
 ```bash
-git clone https://github.com/MatthiasMaj/steam-compat-checker.git
-cd steam-compat-checker
+git clone https://github.com/MatthiasMaj/steam-compatibility-checker.git
+cd steam-compatibility-checker
 chmod +x install.sh
 ./install.sh
 ```
@@ -95,14 +95,14 @@ npm install && npm run build
 cd millennium
 ./install.sh
 ```
-Restart Steam Desktop and enable **Steam Compat Checker** under **Steam → Millennium → Plugins**.
+Restart Steam Desktop and enable **Steam Compatibility Checker** under **Steam → Millennium → Plugins**.
 
 ---
 
 ## Repository structure
 
 ```text
-steam-compat-checker/
+steam-compatibility-checker/
 ├── py_modules/          # Independent Python core (hardware, scores, Steam/ProtonDB, i18n, comparator)
 ├── src/                 # React / TypeScript UI for Decky Loader
 ├── main.py              # Decky Loader backend entrypoint

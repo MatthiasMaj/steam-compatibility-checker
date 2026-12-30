@@ -2,7 +2,7 @@
   <a href="README.md">English</a> | <strong>Français</strong>
 </p>
 
-# Steam Compat Checker
+# Steam Compatibility Checker
 
 > **Vérifie instantanément si ton PC Linux / SteamOS (fixe ou portable) peut faire tourner un jeu Steam — matériel + ProtonDB — avec comparaison 100 % locale.**
 
@@ -19,7 +19,7 @@ Sur Linux et SteamOS, savoir si un jeu va bien tourner demande de vérifier **de
 1. **La puissance matérielle** de la machine (CPU, GPU dédié ou APU intégré, RAM, espace disque libre).
 2. **La compatibilité Linux / ProtonDB** (jeu natif Linux ou note communautaire *Platinum / Gold / Silver / Bronze / Borked*).
 
-**Steam Compat Checker** regroupe les deux dans un seul outil, pensé *Linux-first* et sans jamais envoyer ta configuration matérielle sur un serveur tiers.
+**Steam Compatibility Checker** regroupe les deux dans un seul outil, pensé *Linux-first* et sans jamais envoyer ta configuration matérielle sur un serveur tiers.
 
 ---
 
@@ -61,8 +61,8 @@ Sur Linux et SteamOS, savoir si un jeu va bien tourner demande de vérifier **de
 ## Installation rapide
 
 ```bash
-git clone https://github.com/MatthiasMaj/steam-compat-checker.git
-cd steam-compat-checker
+git clone https://github.com/MatthiasMaj/steam-compatibility-checker.git
+cd steam-compatibility-checker
 chmod +x install.sh
 ./install.sh
 ```
@@ -95,7 +95,7 @@ npm install && npm run build
 cd millennium
 ./install.sh
 ```
-Redémarre Steam Desktop et active **Steam Compat Checker** dans **Steam → Millennium → Plugins**.
+Redémarre Steam Desktop et active **Steam Compatibility Checker** dans **Steam → Millennium → Plugins**.
 
 ---
 
