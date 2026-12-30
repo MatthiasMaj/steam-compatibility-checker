@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  const PLUGIN_NAME = "steam-compat-checker";
+  const PLUGIN_NAME = "steam-compatibility-checker";
   const BANNER_ID = "scc-millennium-banner";
 
   const lang = ((document.documentElement.lang || navigator.language || "en")
