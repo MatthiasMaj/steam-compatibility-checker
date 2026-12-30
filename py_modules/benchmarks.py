@@ -309,9 +309,13 @@ def score_gpu(raw_name: str) -> tuple[Optional[int], Optional[str], str]:
         return None, None, "unknown"
 
     low = raw_name.lower()
+    # Normalise les variantes sans espace ou sans préfixe RX ("Radeon 6700XT" -> "radeon rx 6700 xt")
+    norm = re.sub(r"(\d{4})(xtx|xt|gre)\b", r"\1 \2", low)
+    norm = re.sub(r"\bradeon\s+(?!rx\b|r[579]\b|hd\b|vega\b|pro\b)([4-9]\d{3})\b", r"radeon rx \1", norm)
+
     # 1. Correspondance directe dans la table
     for key, base_score in GPU_SCORES:
-        if key in low:
+        if key in low or key in norm:
             score = base_score
             # Légère pondération pour les versions mobiles / laptop
             if any(m in low for m in ("laptop", "mobile", "max-q")) and "custom amd" not in key:
@@ -319,7 +323,7 @@ def score_gpu(raw_name: str) -> tuple[Optional[int], Optional[str], str]:
             return score, key.upper(), "exact"
 
     # 2. Correspondance heuristique RTX/GTX/RX si variante non listée
-    m = re.search(r"\brtx\s*(\d)(\d)(\d0)\b", low)
+    m = re.search(r"\brtx\s*(\d)(\d)(\d0)\b", norm)
     if m:
         gen, tier = int(m.group(1)), int(m.group(2))
         est = 150 + gen * 100 + tier * 55
@@ -327,23 +331,25 @@ def score_gpu(raw_name: str) -> tuple[Optional[int], Optional[str], str]:
             est = int(est * 0.85)
         return est, f"RTX {m.group(1)}{m.group(2)}{m.group(3)}", "estimated"
 
-    m = re.search(r"\brx\s*(\d)(\d)\d0\b", low)
+    m = re.search(r"\brx\s*(\d)(\d)\d0\b", norm)
     if m:
         gen, tier = int(m.group(1)), int(m.group(2))
         est = 100 + (gen - 4) * 90 + tier * 60
         return max(120, est), m.group(0).upper(), "estimated"
 
-    # 3. GPU anciens / séries historiques (ex: "NVIDIA GeForce séries 6", "ATI séries 1300XT", "Radeon HD 4850")
-    m = re.search(r"\bgeforce\s*(?:s[eé]ries?\s*)?([5-9])\b", low)
+    # 3. GPU anciens / séries historiques UNIQUEMENT (< 2000 ou préfixe ATI / X)
+    m = re.search(r"\bgeforce\s*(?:s[eé]ries?\s*)?([5-9])\b", norm)
     if m:
         series = int(m.group(1))
         return 10 + (series - 5) * 10, f"GeForce {series} series", "estimated"
 
-    m = re.search(r"\b(?:ati|radeon)\s*(?:s[eé]ries?\s*)?x?(\d{3,4})(?:xt|pro|hd)?\b", low)
-    if m and "rx " not in low and "r9 " not in low and "r7 " not in low:
-        return 20, m.group(0).upper(), "estimated"
+    m = re.search(r"\b(?:ati\s*(?:s[eé]ries?\s*)?x?(\d{3,4})|radeon\s+x(\d{3,4}))(?:xt|pro|hd)?\b", norm)
+    if m:
+        num = int(m.group(1) or m.group(2))
+        if num < 2000:
+            return 20, m.group(0).upper(), "estimated"
 
-    m = re.search(r"\bradeon\s*hd\s*(\d)\d{3}\b", low)
+    m = re.search(r"\bradeon\s*hd\s*(\d)\d{3}\b", norm)
     if m:
         gen = int(m.group(1))
         return max(15, (gen - 2) * 18), f"Radeon HD {m.group(1)}000", "estimated"
