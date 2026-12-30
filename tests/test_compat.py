@@ -247,6 +247,36 @@ class TestComparator(unittest.TestCase):
         self.assertLess(s_mhz, s_r5_2600)
         self.assertEqual(s_i5_8400, 300)
 
+    def test_darkest_dungeon_open_gl_space_and_omitted_cpu(self) -> None:
+        hw = self._sample_hw(
+            "AMD Ryzen 5 PRO 2400G with Radeon Vega Graphics",
+            "Advanced Micro Devices, Inc. [AMD/ATI] Raven Ridge [Radeon Vega Series / Radeon Vega Mobile Series]",
+            29.8,
+            342.0,
+        )
+        hw["gpu"]["dedicated"] = False
+        app = {
+            "appid": 262060,
+            "name": "Darkest Dungeon",
+            "native_linux": True,
+            "minimum": parse_requirements_html(
+                "<ul><li><strong>Memory:</strong> 2 GB RAM</li>"
+                "<li><strong>Graphics:</strong> Open GL 3.2+ Compliant</li>"
+                "<li><strong>Storage:</strong> 2 GB available space</li></ul>"
+            ),
+            "recommended": parse_requirements_html(
+                "<ul><li><strong>Memory:</strong> 2 GB RAM</li>"
+                "<li><strong>Graphics:</strong> Open GL 3.2+ Compliant</li>"
+                "<li><strong>Storage:</strong> 2 GB available space</li></ul>"
+            ),
+        }
+        proton = {"available": True, "tier": "platinum", "total_reports": 98}
+        report = compare_compatibility(hw, app, proton, lang="fr")
+        self.assertEqual(report["checks"]["gpu"]["status"], "recommended")
+        self.assertEqual(report["checks"]["ram"]["status"], "recommended")
+        self.assertEqual(report["checks"]["storage"]["status"], "recommended")
+        self.assertEqual(report["overall"], "recommended")
+
 
 if __name__ == "__main__":
     unittest.main()
