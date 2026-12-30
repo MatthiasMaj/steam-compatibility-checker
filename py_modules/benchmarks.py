@@ -265,10 +265,14 @@ CPU_SCORES: list[tuple[str, int]] = [
     ("i5-4690", 195),
     ("i5-4590", 185),
     ("i5-4460", 170),
+    ("i7-3770", 195),
     ("i5-3570", 155),
     ("i5-3470", 150),
+    ("i7-2600", 170),
     ("i5-2500", 135),
     ("i5-2400", 125),
+    ("i3-7100", 165),
+    ("i3-6100", 150),
     ("i3-4130", 130),
     ("i3-2100", 100),
     # Apple Silicon CPU (M1 - M4)
@@ -385,16 +389,27 @@ def score_cpu(raw_name: str) -> tuple[Optional[int], Optional[str], str]:
         return None, None, "unknown"
 
     low = raw_name.lower()
-    laptop = _is_laptop_part(low)
+    # Normalise "i5 8400" / "i7 12700k" -> "i5-8400" / "i7-12700k"
+    norm = re.sub(r"\bi([3579])\s+(\d{4,5})", r"i\1-\2", low)
+    laptop = _is_laptop_part(norm)
 
-    # 1. Correspondance directe
+    # 1. Correspondance directe (avec protection des clés numériques Ryzen nues contre "i7-2600K" ou "2600 MHz")
     for key, base_score in CPU_SCORES:
-        if key in low:
+        if key.isdigit():
+            # Une clé purement numérique (ex: "2600") ne doit jamais matcher "i7-2600K" ni "2600 MHz"
+            if re.search(rf"(?:i[3579]-|fx-|core\s*2\s*){re.escape(key)}\b", norm):
+                continue
+            if re.search(rf"\b{re.escape(key)}\s*mhz\b", norm):
+                continue
+            matched = bool(re.search(rf"(?<![a-z0-9-]){re.escape(key)}(?![a-z0-9])", norm))
+        else:
+            matched = key in norm
+        if matched:
             score = int(base_score * 0.88) if laptop else base_score
             return score, key.upper(), "exact"
 
     # 2. Heuristique Intel Core i3/i5/i7/i9-XXXXX
-    m = re.search(r"\bi([3579])[-\s]?(\d{1,2})\d{3}\w*\b", low)
+    m = re.search(r"\bi([3579])[-\s]?(\d{1,2})\d{3}\w*\b", norm)
     if m:
         tier = int(m.group(1))
         gen = int(m.group(2))
