@@ -18,15 +18,15 @@
 
 ## Color-coded verdicts
 
-When you open a game's store page inside **Steam Desktop**, a Steam-styled banner appears right above the purchase box:
+When you open a game's store page inside **Steam Desktop**, a Steam-styled banner appears **right below the video/screenshots carousel** — before promos, Steam Awards, and Early Access boxes:
 
 | Color | Status | Meaning |
 | :--- | :--- | :--- |
-| **Green** | **Recommended** | Everything is OK: recommended specs met + compatible OS / ProtonDB *Platinum* or *Gold*. |
-| **Orange** | **Minimum / Tweaks** | Tight / may lag or need settings tweaks: minimum specs met, or ProtonDB *Silver* / *Bronze*, or non-native macOS. |
-| **Red** | **Insufficient / Incompatible** | Likely won't run properly: below minimum hardware requirements or ProtonDB *Borked*. |
+| **Green** | **Recommended** (`Min: ✓` `Rec: ✓`) | Everything is OK: recommended specs met + compatible OS / ProtonDB *Platinum* or *Gold*. |
+| **Orange** | **Minimum / Tweaks** (`Min: ✓` `Rec: ✕`) | Tight / may lag or need settings tweaks: minimum specs met, or ProtonDB *Silver* / *Bronze*, or non-native macOS. |
+| **Red** | **Insufficient / Incompatible** (`Min: ✕`) | Likely won't run properly: below minimum hardware requirements or ProtonDB *Borked*. |
 
-Click **Show details** to expand the component-by-component comparison (**CPU, GPU, RAM, free storage**).
+Whenever minimum specs are met, **both `Min` and `Rec` statuses** are shown in the banner header and on every component row (**CPU, GPU, RAM, free storage**). Click **Show details** / **Hide details** to toggle the breakdown.
 
 ---
 
@@ -62,6 +62,10 @@ Steam Store Page (store.steampowered.com/app/<id>)
   - **Linux / SteamOS**: `/proc/cpuinfo`, `/proc/meminfo`, `lspci` (handles AMD APU codenames like `Raven Ridge` → `Vega 11`), free disk space, laptop battery check.
   - **Windows**: PowerShell `Get-CimInstance` (`Win32_Processor`, `Win32_ComputerSystem` + `ctypes` fallback, `Win32_VideoController` with dedicated GPU priority, `Win32_Battery`).
   - **macOS**: `sysctl`, `system_profiler SPDisplaysDataType`, `sw_vers`, Apple Silicon **M1 / M2 / M3 / M4** (base, Pro, Max, Ultra) & Intel Macs.
+- **Smart requirement parser** (FR & EN):
+  - Handles classic games (e.g., *Fallout: New Vegas*: `Double cœur`, `Disque dur`, `GeForce séries 6`, `ATI séries 1300XT`) and missing `Recommended` sections.
+  - Handles generic VRAM / OpenGL indie specs (e.g., *Project Zomboid*: `4 GB VRAM`, `OpenGL 2.1`).
+  - Normalizes modern Radeon GPUs without `RX` prefix (`Radeon 5600XT`, `6700XT`) and hyphenless Intel CPUs (`i5 8400`) while preventing bare numeric collisions (`i7-2600K`, `2600 MHz`).
 - **OS-aware compatibility**:
   - **Linux / SteamOS**: detects native Linux builds or queries **ProtonDB** rating + report count.
   - **Windows**: marks games as **Native Windows** (ignores ProtonDB).

@@ -18,15 +18,15 @@
 
 ## Code couleur des verdicts
 
-Quand tu ouvres la page magasin d'un jeu dans **Steam Desktop**, un bandeau au style Steam s'affiche juste au-dessus de la zone d'achat :
+Quand tu ouvres la page magasin d'un jeu dans **Steam Desktop**, un bandeau au style Steam s'affiche **juste sous la vidéo et les captures** — avant les publicités, bannières *Steam Awards* et encarts *Accès anticipé* :
 
 | Couleur | Statut | Signification |
 | :--- | :--- | :--- |
-| **Vert** | **Recommandée** | Tout est OK : configuration recommandée atteinte + OS compatible / ProtonDB *Platinum* ou *Gold*. |
-| **Orange** | **Minimale / Réglages** | Trop juste / risque de ramer ou réglages à prévoir : config minimale atteinte, ou ProtonDB *Silver* / *Bronze*, ou non natif macOS. |
-| **Rouge** | **Insuffisante / Incompatible** | Ça ne va pas marcher correctement : matériel sous le minimum requis ou ProtonDB *Borked*. |
+| **Vert** | **Recommandée** (`Min: ✓` `Rec: ✓`) | Tout est OK : configuration recommandée atteinte + OS compatible / ProtonDB *Platinum* ou *Gold*. |
+| **Orange** | **Minimale / Réglages** (`Min: ✓` `Rec: ✕`) | Trop juste / risque de ramer ou réglages à prévoir : config minimale atteinte, ou ProtonDB *Silver* / *Bronze*, ou non natif macOS. |
+| **Rouge** | **Insuffisante / Incompatible** (`Min: ✕`) | Ça ne va pas marcher correctement : matériel sous le minimum requis ou ProtonDB *Borked*. |
 
-Clique sur **Voir les détails** pour déplier la comparaison composant par composant (**CPU, GPU, RAM, stockage libre**).
+Dès que la config minimale est OK, les **deux statuts `Min` et `Rec`** sont affichés dans le bandeau et sur chaque ligne (**CPU, GPU, RAM, stockage libre**). Clique sur **Voir les détails** / **Masquer les détails** pour déplier ou replier la comparaison.
 
 ---
 
@@ -62,6 +62,10 @@ Page magasin Steam (store.steampowered.com/app/<id>)
   - **Linux / SteamOS** : `/proc/cpuinfo`, `/proc/meminfo`, `lspci` (gère les noms de code APU AMD comme `Raven Ridge` → `Vega 11`), espace disque libre, détection batterie.
   - **Windows** : PowerShell `Get-CimInstance` (`Win32_Processor`, `Win32_ComputerSystem` + fallback `ctypes`, `Win32_VideoController` avec priorité GPU dédié, `Win32_Battery`).
   - **macOS** : `sysctl`, `system_profiler SPDisplaysDataType`, `sw_vers`, puces Apple Silicon **M1 / M2 / M3 / M4** (base, Pro, Max, Ultra) et Macs Intel.
+- **Parseur intelligent des exigences** (FR & EN) :
+  - Gère les jeux classiques (ex. *Fallout: New Vegas* : `Double cœur`, `Disque dur`, `GeForce séries 6`, `ATI séries 1300XT`) et les fiches sans section *Recommandée*.
+  - Gère les exigences génériques VRAM / OpenGL des jeux indés (ex. *Project Zomboid* : `4 GB VRAM`, `OpenGL 2.1`).
+  - Normalise les Radeon modernes sans préfixe `RX` (`Radeon 5600XT`, `6700XT`) et les CPU Intel sans tiret (`i5 8400`) en évitant les collisions numériques (`i7-2600K`, `2600 MHz`).
 - **Compatibilité adaptée à l'OS** :
   - **Linux / SteamOS** : détecte les jeux natifs Linux ou interroge **ProtonDB** (note + nombre de retours).
   - **Windows** : affiche **Natif Windows** (ignore ProtonDB).
